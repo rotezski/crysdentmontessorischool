@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Timetable — CrysdentMontessori School System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f5f3ee; --surface: #ffffff; --primary: #1a472a; --primary-light: #2d6a4f;
+      --accent: #f4a261; --accent2: #e9c46a; --text: #1c1917; --text-muted: #6b7280;
+      --border: #e5e0d8; --danger: #e63946; --info: #4361ee; --sidebar-w: 240px;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    .sidebar { width: var(--sidebar-w); background: var(--primary); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; padding: 0 0 24px; }
+    .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .sidebar-logo h1 { font-family: 'Sora', sans-serif; font-size: 1.2rem; font-weight: 800; color: #fff; letter-spacing: -0.5px; line-height: 1.2; }
+    .sidebar-logo span { font-size: 0.7rem; color: var(--accent2); font-weight: 400; letter-spacing: 2px; text-transform: uppercase; }
+    .sidebar-nav { flex: 1; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .nav-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 2px; color: rgba(255,255,255,0.35); padding: 12px 12px 6px; font-weight: 600; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; color: rgba(255,255,255,0.65); cursor: pointer; font-size: 0.875rem; font-weight: 400; transition: all 0.2s; text-decoration: none; }
+    .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-item.active { background: var(--accent); color: #1a1a1a; font-weight: 600; }
+    .nav-item .icon { font-size: 1.1rem; width: 20px; text-align: center; }
+    .sidebar-footer { padding: 16px 24px 0; border-top: 1px solid rgba(255,255,255,0.1); }
+    .school-term { font-size: 0.72rem; color: rgba(255,255,255,0.45); }
+    .school-term strong { display: block; color: rgba(255,255,255,0.75); font-size: 0.8rem; margin-bottom: 2px; }
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+    .topbar-left h2 { font-family: 'Sora', sans-serif; font-size: 1.1rem; font-weight: 700; }
+    .topbar-left p { font-size: 0.75rem; color: var(--text-muted); margin-top: 1px; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.85rem; }
+    .content { padding: 32px; flex: 1; }
+
+    .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .section-title { font-family: 'Sora', sans-serif; font-size: 1.1rem; font-weight: 800; }
+    .section-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .top-actions { display: flex; gap: 10px; }
+    .btn-primary { background: var(--primary); color: #fff; border: none; padding: 10px 20px; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1.5px solid var(--border); padding: 10px 18px; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .btn-secondary:hover { background: var(--bg); }
+
+    .controls-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px 24px; margin-bottom: 24px; display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+    .ctrl-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; }
+    label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    select { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--text); background: var(--bg); outline: none; }
+    select:focus { border-color: var(--primary-light); background: #fff; }
+
+    /* TIMETABLE GRID */
+    .tt-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow-x: auto; margin-bottom: 24px; }
+    .tt-table { width: 100%; border-collapse: collapse; min-width: 700px; }
+    .tt-table th { padding: 14px 16px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid var(--border); background: var(--primary); color: #fff; text-align: center; }
+    .tt-table th.time-col { background: var(--primary); width: 110px; }
+    .tt-table td { padding: 0; border: 1px solid var(--border); height: 72px; vertical-align: top; position: relative; }
+    .tt-table td.time-cell { background: var(--bg); text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); padding: 0 12px; vertical-align: middle; }
+    .tt-table tr.break-row td { background: #fef9c3; height: 36px; }
+    .tt-table tr.break-row td.time-cell { background: #fef9c3; }
+    .break-label { text-align: center; font-size: 0.72rem; font-weight: 700; color: #a16207; letter-spacing: 1px; text-transform: uppercase; padding: 8px; }
+
+    .slot { width: 100%; height: 100%; padding: 8px 10px; cursor: pointer; transition: background 0.15s; display: flex; flex-direction: column; justify-content: center; }
+    .slot:hover { background: rgba(26,71,42,0.06); }
+    .slot.filled { cursor: default; }
+    .slot-subject { font-size: 0.82rem; font-weight: 700; }
+    .slot-teacher { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+    .slot-empty { font-size: 0.72rem; color: #d1d5db; text-align: center; }
+    .slot-del { position: absolute; top: 4px; right: 4px; background: var(--danger); color: #fff; border: none; border-radius: 4px; width: 18px; height: 18px; font-size: 0.65rem; cursor: pointer; display: none; align-items: center; justify-content: center; }
+    td:hover .slot-del { display: flex; }
+
+    /* SUBJECT COLORS */
+    .color-1 { background: #f0fdf4; border-left: 3px solid #16a34a; }
+    .color-2 { background: #eff6ff; border-left: 3px solid #2563eb; }
+    .color-3 { background: #fdf4ff; border-left: 3px solid #9333ea; }
+    .color-4 { background: #fff7ed; border-left: 3px solid #ea580c; }
+    .color-5 { background: #fefce8; border-left: 3px solid #ca8a04; }
+    .color-6 { background: #fff1f2; border-left: 3px solid #e11d48; }
+    .color-7 { background: #f0fdfa; border-left: 3px solid #0d9488; }
+    .color-8 { background: #f5f3ff; border-left: 3px solid #7c3aed; }
+
+    /* MODAL */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--surface); border-radius: 20px; padding: 28px; width: 100%; max-width: 420px; box-shadow: 0 24px 64px rgba(0,0,0,0.15); animation: popIn 0.2s ease; }
+    @keyframes popIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .modal-title { font-family: 'Sora', sans-serif; font-size: 1rem; font-weight: 700; }
+    .modal-close { background: var(--bg); border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 0.9rem; cursor: pointer; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    input, select, textarea { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--text); background: var(--bg); outline: none; }
+    input:focus, select:focus { border-color: var(--primary-light); background: #fff; }
+    .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+    .btn-cancel { background: var(--bg); border: 1px solid var(--border); padding: 9px 18px; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; cursor: pointer; }
+    .btn-submit { background: var(--primary); color: #fff; border: none; padding: 9px 20px; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+
+    /* LEGEND */
+    .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--text-muted); }
+    .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+
+    .toast { position: fixed; bottom: 30px; right: 30px; background: var(--primary); color: #fff; padding: 14px 22px; border-radius: 12px; font-size: 0.85rem; font-weight: 500; z-index: 999; box-shadow: 0 8px 24px rgba(0,0,0,0.15); display: none; }
+  </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><h1> CrysdentMontessori</h1><span>School System</span></div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <a href="index.html" class="nav-item"><span class="icon">🏠</span> Dashboard</a>
+    <a href="students.html" class="nav-item"><span class="icon">👩‍🎓</span> Students</a>
+    <a href="attendance.html" class="nav-item"><span class="icon">✅</span> Attendance</a>
+    <div class="nav-label">Academics</div>
+    <a href="results.html" class="nav-item"><span class="icon">📊</span> Results & Grades</a>
+    <a href="timetable.html" class="nav-item active"><span class="icon">🗓️</span> Timetable</a>
+    <a href="analytics.html" class="nav-item"><span class="icon">📈</span> Analytics</a>
+    <div class="nav-label">Finance</div>
+    <a href="fees.html" class="nav-item"><span class="icon">💰</span> Fee Payment</a>
+  </nav>
+  <div class="sidebar-footer"><div class="school-term"><strong>2nd Term — 2025/2026</strong>Academic Session</div></div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left"><h2>Timetable</h2><p>Build and manage class schedules</p></div>
+    <div class="topbar-right"><div class="avatar">OT</div></div>
+  </header>
+  <div class="content">
+    <div class="top-row">
+      <div><div class="section-title">Class Timetable</div><div class="section-sub">Click any empty slot to add a subject</div></div>
+      <div class="top-actions">
+        <button class="btn-secondary" onclick="clearTimetable()">🗑️ Clear All</button>
+        <button class="btn-primary" onclick="window.print()">🖨️ Print</button>
+      </div>
+    </div>
+
+    <div class="controls-card">
+      <div class="ctrl-group">
+        <label>Class</label>
+        <select id="classSelect" onchange="loadTimetable()">
+          <option>Primary 1</option><option>Primary 2</option><option>Primary 3</option>
+          <option>Primary 4</option><option>Primary 5</option><option>Primary 6</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <label>Term</label>
+        <select id="termSelect" onchange="loadTimetable()">
+          <option>1st Term</option><option>2nd Term</option><option>3rd Term</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="legend" id="legend"></div>
+    <div class="tt-wrap"><table class="tt-table" id="ttTable"></table></div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeOnBackdrop(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">➕ Add Subject</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-group"><label>Subject *</label>
+      <select id="f_subject">
+        <option value="">— Select subject —</option>
+        <option>English Language</option><option>Mathematics</option><option>Basic Science</option>
+        <option>Social Studies</option><option>CRK / MRK</option><option>Physical Education</option>
+        <option>Creative Arts</option><option>Yoruba</option><option>Igbo</option><option>Hausa</option>
+        <option>Computer Studies</option><option>Agricultural Science</option><option>Music</option>
+        <option>Civic Education</option><option>Library Studies</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Teacher</label><input type="text" id="f_teacher" placeholder="e.g. Mrs. Adeyemi"/></div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-submit" onclick="saveSlot()">Add Subject</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  const days = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+  const periods = [
+    { label:'8:00 – 8:40', break: false },
+    { label:'8:40 – 9:20', break: false },
+    { label:'9:20 – 10:00', break: false },
+    { label:'10:00 – 10:20', break: true, name:'SHORT BREAK ☕' },
+    { label:'10:20 – 11:00', break: false },
+    { label:'11:00 – 11:40', break: false },
+    { label:'11:40 – 12:20', break: false },
+    { label:'12:20 – 1:00', break: true, name:'LUNCH BREAK 🍽️' },
+    { label:'1:00 – 1:40', break: false },
+    { label:'1:40 – 2:20', break: false },
+  ];
+
+  const subjectColors = {};
+  const colorList = ['color-1','color-2','color-3','color-4','color-5','color-6','color-7','color-8'];
+  let colorIdx = 0;
+
+  function getColor(subject) {
+    if (!subjectColors[subject]) { subjectColors[subject] = colorList[colorIdx % colorList.length]; colorIdx++; }
+    return subjectColors[subject];
+  }
+
+  let timetables = {};
+  try { timetables = JSON.parse(localStorage.getItem('bm_timetable') || '{}'); } catch(e) {}
+
+  let currentSlot = null;
+
+  function getKey() {
+    return `${document.getElementById('classSelect').value}_${document.getElementById('termSelect').value}`.replace(/\s/g,'_');
+  }
+
+  function getTT() { return timetables[getKey()] || {}; }
+
+  function loadTimetable() { renderTable(); }
+
+  function renderTable() {
+    const tt = getTT();
+    const table = document.getElementById('ttTable');
+    let html = `<thead><tr><th class="time-col">Time</th>${days.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>`;
+
+    periods.forEach((p, pi) => {
+      if (p.break) {
+        html += `<tr class="break-row"><td class="time-cell">${p.label}</td><td colspan="5"><div class="break-label">${p.name}</div></td></tr>`;
+      } else {
+        html += `<tr><td class="time-cell">${p.label}</td>`;
+        days.forEach((day, di) => {
+          const slotKey = `${pi}_${di}`;
+          const slot = tt[slotKey];
+          if (slot) {
+            const color = getColor(slot.subject);
+            html += `<td class="${color}" style="position:relative">
+              <div class="slot filled">
+                <div class="slot-subject">${slot.subject}</div>
+                <div class="slot-teacher">${slot.teacher || ''}</div>
+              </div>
+              <button class="slot-del" onclick="deleteSlot('${slotKey}')">✕</button>
+            </td>`;
+          } else {
+            html += `<td onclick="openModal('${slotKey}')">
+              <div class="slot"><div class="slot-empty">+ Add</div></div>
+            </td>`;
+          }
+        });
+        html += '</tr>';
+      }
+    });
+    html += '</tbody>';
+    table.innerHTML = html;
+    renderLegend();
+  }
+
+  function renderLegend() {
+    const tt = getTT();
+    const used = [...new Set(Object.values(tt).map(s => s.subject))];
+    document.getElementById('legend').innerHTML = used.map(subj => {
+      const color = getColor(subj);
+      const bg = { 'color-1':'#16a34a','color-2':'#2563eb','color-3':'#9333ea','color-4':'#ea580c','color-5':'#ca8a04','color-6':'#e11d48','color-7':'#0d9488','color-8':'#7c3aed' }[color] || '#888';
+      return `<div class="legend-item"><div class="legend-dot" style="background:${bg}"></div>${subj}</div>`;
+    }).join('');
+  }
+
+  function openModal(slotKey) {
+    currentSlot = slotKey;
+    document.getElementById('f_subject').value = '';
+    document.getElementById('f_teacher').value = '';
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+  function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+  function closeOnBackdrop(e) { if (e.target === document.getElementById('modalOverlay')) closeModal(); }
+
+  function saveSlot() {
+    const subject = document.getElementById('f_subject').value;
+    if (!subject) { showToast('⚠️ Please select a subject.'); return; }
+    const key = getKey();
+    if (!timetables[key]) timetables[key] = {};
+    timetables[key][currentSlot] = { subject, teacher: document.getElementById('f_teacher').value };
+    localStorage.setItem('bm_timetable', JSON.stringify(timetables));
+    closeModal();
+    renderTable();
+    showToast('✅ Subject added!');
+  }
+
+  function deleteSlot(slotKey) {
+    const key = getKey();
+    if (timetables[key]) { delete timetables[key][slotKey]; localStorage.setItem('bm_timetable', JSON.stringify(timetables)); renderTable(); }
+  }
+
+  function clearTimetable() {
+    if (!confirm('Clear all slots for this class and term?')) return;
+    const key = getKey();
+    timetables[key] = {};
+    localStorage.setItem('bm_timetable', JSON.stringify(timetables));
+    renderTable();
+    showToast('🗑️ Timetable cleared.');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 3000);
+  }
+
+  renderTable();
+</script>
+</body>
+</html>

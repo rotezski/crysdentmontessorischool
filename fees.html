@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fee Payment — CrysdentMontessori School System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f5f3ee; --surface: #ffffff; --Basic: #1a472a; --Basic-light: #2d6a4f;
+      --accent: #f4a261; --accent2: #e9c46a; --text: #1c1917; --text-muted: #6b7280;
+      --border: #e5e0d8; --danger: #e63946; --info: #4361ee; --sidebar-w: 240px;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar { width: var(--sidebar-w); background: var(--Basic); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; padding: 0 0 24px; }
+    .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .sidebar-logo h1 { font-family: 'Sora', sans-serif; font-size: 1.2rem; font-weight: 800; color: #fff; letter-spacing: -0.5px; line-height: 1.2; }
+    .sidebar-logo span { font-size: 0.7rem; color: var(--accent2); font-weight: 400; letter-spacing: 2px; text-transform: uppercase; }
+    .sidebar-nav { flex: 1; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .nav-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 2px; color: rgba(255,255,255,0.35); padding: 12px 12px 6px; font-weight: 600; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; color: rgba(255,255,255,0.65); cursor: pointer; font-size: 0.875rem; font-weight: 400; transition: all 0.2s; text-decoration: none; }
+    .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-item.active { background: var(--accent); color: #1a1a1a; font-weight: 600; }
+    .nav-item .icon { font-size: 1.1rem; width: 20px; text-align: center; }
+    .sidebar-footer { padding: 16px 24px 0; border-top: 1px solid rgba(255,255,255,0.1); }
+    .school-term { font-size: 0.72rem; color: rgba(255,255,255,0.45); }
+    .school-term strong { display: block; color: rgba(255,255,255,0.75); font-size: 0.8rem; margin-bottom: 2px; }
+
+    /* MAIN */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+    .topbar-left h2 { font-family: 'Sora', sans-serif; font-size: 1.1rem; font-weight: 700; }
+    .topbar-left p { font-size: 0.75rem; color: var(--text-muted); margin-top: 1px; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--Basic); color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.85rem; }
+    .content { padding: 32px; flex: 1; }
+
+    /* STAT CARDS */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; position: relative; overflow: hidden; }
+    .stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:14px 14px 0 0; }
+    .stat-card.green::before { background: var(--Basic-light); }
+    .stat-card.orange::before { background: var(--accent); }
+    .stat-card.red::before { background: var(--danger); }
+    .stat-card.blue::before { background: var(--info); }
+    .stat-icon { font-size: 1.4rem; margin-bottom: 10px; }
+    .stat-label { font-size: 0.72rem; color: var(--text-muted); font-weight: 500; }
+    .stat-value { font-family: 'Sora', sans-serif; font-size: 1.6rem; font-weight: 800; margin-top: 4px; }
+    .stat-sub { font-size: 0.7rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* TOP ROW */
+    .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+    .section-title { font-family: 'Sora', sans-serif; font-size: 1.1rem; font-weight: 800; }
+    .section-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .btn-Basic { background: var(--Basic); color: #fff; border: none; padding: 10px 20px; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .btn-Basic:hover { background: var(--Basic-light); }
+
+    /* FILTER */
+    .filter-bar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .search-box { flex: 1; min-width: 200px; position: relative; }
+    .search-box input { width: 100%; padding: 10px 14px 10px 38px; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; background: var(--surface); outline: none; color: var(--text); }
+    .search-box input:focus { border-color: var(--Basic-light); }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 0.9rem; color: var(--text-muted); }
+    .filter-select { padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; background: var(--surface); cursor: pointer; color: var(--text); outline: none; }
+
+    /* TABLE */
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .fee-table { width: 100%; border-collapse: collapse; }
+    .fee-table th { text-align: left; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); padding: 16px 20px; border-bottom: 1px solid var(--border); background: var(--bg); }
+    .fee-table td { padding: 14px 20px; font-size: 0.85rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .fee-table tr:last-child td { border-bottom: none; }
+    .fee-table tr:hover td { background: #fafaf8; }
+    .student-info { display: flex; align-items: center; gap: 12px; }
+    .s-avatar { width: 36px; height: 36px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.78rem; flex-shrink: 0; }
+    .s-name { font-weight: 600; }
+    .s-id { font-size: 0.7rem; color: var(--text-muted); }
+    .class-badge { display: inline-block; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600; }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; }
+    .badge.paid { background: #dcfce7; color: #15803d; }
+    .badge.pending { background: #fef9c3; color: #a16207; }
+    .badge.overdue { background: #fee2e2; color: #b91c1c; }
+    .amount { font-family: 'Sora', sans-serif; font-weight: 700; }
+    .action-btns { display: flex; gap: 6px; }
+    .btn-icon { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; display: flex; align-items: center; gap: 4px; cursor: pointer; font-size: 0.75rem; font-weight: 600; transition: all 0.15s; }
+    .btn-icon:hover { background: var(--Basic); border-color: var(--Basic); color: #fff; }
+    .btn-icon.pay { border-color: #bbf7d0; color: #15803d; background: #f0fdf4; }
+    .btn-icon.pay:hover { background: #15803d; border-color: #15803d; color: #fff; }
+
+    /* MODAL */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--surface); border-radius: 20px; padding: 32px; width: 100%; max-width: 500px; box-shadow: 0 24px 64px rgba(0,0,0,0.15); animation: popIn 0.25s ease; }
+    @keyframes popIn { from{opacity:0;transform:scale(0.95) translateY(10px)} to{opacity:1;transform:scale(1) translateY(0)} }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .modal-title { font-family: 'Sora', sans-serif; font-size: 1.1rem; font-weight: 700; }
+    .modal-close { background: var(--bg); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .modal-close:hover { background: var(--border); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1/-1; }
+    label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    input, select, textarea { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--text); background: var(--bg); outline: none; transition: border-color 0.2s; }
+    input:focus, select:focus, textarea:focus { border-color: var(--Basic-light); background: #fff; }
+    .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+    .btn-cancel { background: var(--bg); border: 1px solid var(--border); padding: 10px 20px; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; cursor: pointer; }
+    .btn-submit { background: var(--Basic); color: #fff; border: none; padding: 10px 24px; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .btn-submit:hover { background: var(--Basic-light); }
+
+    /* RECEIPT MODAL */
+    .receipt { background: #fff; border: 2px dashed var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; text-align: center; }
+    .receipt-logo { font-size: 1.5rem; font-weight: 800; font-family: 'Sora', sans-serif; color: var(--Basic); }
+    .receipt-school { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 16px; }
+    .receipt-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); margin-bottom: 16px; }
+    .receipt-amount { font-family: 'Sora', sans-serif; font-size: 2.5rem; font-weight: 800; color: var(--Basic); margin: 8px 0; }
+    .receipt-row { display: flex; justify-content: space-between; font-size: 0.82rem; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .receipt-row:last-child { border-bottom: none; }
+    .receipt-row span:first-child { color: var(--text-muted); }
+    .receipt-row span:last-child { font-weight: 600; }
+    .receipt-stamp { display: inline-block; border: 3px solid #15803d; color: #15803d; border-radius: 8px; padding: 4px 16px; font-weight: 800; font-size: 0.85rem; margin-top: 16px; letter-spacing: 2px; transform: rotate(-3deg); }
+
+    /* EMPTY */
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+    .empty-state .e-icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 30px; right: 30px; background: var(--Basic); color: #fff; padding: 14px 22px; border-radius: 12px; font-size: 0.85rem; font-weight: 500; z-index: 999; box-shadow: 0 8px 24px rgba(0,0,0,0.15); display: none; }
+
+    .c1{background:#1a472a} .c2{background:#4361ee} .c3{background:#7c3aed} .c4{background:#b45309} .c5{background:#be185d} .c6{background:#065f46}
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+    .table-wrap { animation: fadeUp 0.3s ease; }
+
+    @media(max-width:1000px) { .stats-grid { grid-template-columns: repeat(2,1fr); } }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1> CrysdentMontessori</h1>
+    <span>School System</span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <a href="index.html" class="nav-item"><span class="icon">🏠</span> Dashboard</a>
+    <a href="students.html" class="nav-item"><span class="icon">👩‍🎓</span> Students</a>
+    <a href="attendance.html" class="nav-item"><span class="icon">✅</span> Attendance</a>
+    <div class="nav-label">Academics</div>
+    <a href="results.html" class="nav-item"><span class="icon">📊</span> Results & Grades</a>
+    <a href="timetable.html" class="nav-item"><span class="icon">🗓️</span> Timetable</a>
+    <a href="analytics.html" class="nav-item"><span class="icon">📈</span> Analytics</a>
+    <div class="nav-label">Finance</div>
+    <a href="fees.html" class="nav-item active"><span class="icon">💰</span> Fee Payment</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="school-term"><strong>2nd Term — 2025/2026</strong>Academic Session</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <h2>Fee Payment</h2>
+      <p>Track and manage student school fees</p>
+    </div>
+    <div class="topbar-right">
+      <div class="avatar">OT</div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card green">
+        <div class="stat-icon">💰</div>
+        <div class="stat-label">Total Collected</div>
+        <div class="stat-value" id="statCollected">₦0</div>
+        <div class="stat-sub" id="statCollectedSub">This term</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-label">Pending</div>
+        <div class="stat-value" id="statPending">0</div>
+        <div class="stat-sub">Students owing</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-icon">🚨</div>
+        <div class="stat-label">Overdue</div>
+        <div class="stat-value" id="statOverdue">0</div>
+        <div class="stat-sub">Requires follow-up</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-icon">✅</div>
+        <div class="stat-label">Fully Paid</div>
+        <div class="stat-value" id="statPaid">0</div>
+        <div class="stat-sub">Students cleared</div>
+      </div>
+    </div>
+
+    <!-- Top Row -->
+    <div class="top-row">
+      <div>
+        <div class="section-title">Fee Records</div>
+        <div class="section-sub">Record and manage all student fee payments</div>
+      </div>
+      <button class="btn-Basic" onclick="openModal()">💳 Record Payment</button>
+    </div>
+
+    <!-- Filter -->
+    <div class="filter-bar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search by name or ID..." oninput="renderTable()"/>
+      </div>
+      <select class="filter-select" id="classFilter" onchange="renderTable()">
+        <option value="">All Classes</option>
+        <option>Basic 1</option><option>Basic 2</option><option>Basic 3</option>
+        <option>Basic 4</option><option>Basic 5</option><option>Basic 6</option>
+      </select>
+      <select class="filter-select" id="statusFilter" onchange="renderTable()">
+        <option value="">All Status</option>
+        <option>Paid</option><option>Pending</option><option>Overdue</option>
+      </select>
+      <select class="filter-select" id="termFilter" onchange="renderTable()">
+        <option value="">All Terms</option>
+        <option>1st Term</option><option>2nd Term</option><option>3rd Term</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table class="fee-table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Class</th>
+            <th>Term</th>
+            <th>Fee Amount</th>
+            <th>Amount Paid</th>
+            <th>Balance</th>
+            <th>Status</th>
+            <th>Date Paid</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="feeTbody"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState" style="display:none">
+        <div class="e-icon">💰</div>
+        <p>No fee records found. Click <strong>"Record Payment"</strong> to get started.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RECORD PAYMENT MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeOnBackdrop(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">💳 Record Payment</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Student *</label>
+        <select id="f_student">
+          <option value="">— Select student —</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Term *</label>
+        <select id="f_term">
+          <option>1st Term</option><option>2nd Term</option><option>3rd Term</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Session</label>
+        <select id="f_session">
+          <option>2024/2025</option><option>2023/2024</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Total Fee (₦) *</label>
+        <input type="number" id="f_totalFee" placeholder="e.g. 50000"/>
+      </div>
+      <div class="form-group">
+        <label>Amount Paid (₦) *</label>
+        <input type="number" id="f_amountPaid" placeholder="e.g. 50000" oninput="updateStatus()"/>
+      </div>
+      <div class="form-group">
+        <label>Payment Date</label>
+        <input type="date" id="f_date"/>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="f_status">
+          <option>Paid</option><option>Pending</option><option>Overdue</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Payment Method</label>
+        <select id="f_method">
+          <option>Cash</option><option>Bank Transfer</option><option>Cheque</option><option>POS</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Notes</label>
+        <textarea id="f_notes" placeholder="e.g. Part payment, balance to be paid next week..."></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-submit" onclick="savePayment()">💾 Save Payment</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="modal-overlay" id="receiptOverlay" onclick="closeReceipt(event)">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <div class="modal-title">🧾 Payment Receipt</div>
+      <button class="modal-close" onclick="document.getElementById('receiptOverlay').classList.remove('open')">✕</button>
+    </div>
+    <div class="receipt" id="receiptContent"></div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="document.getElementById('receiptOverlay').classList.remove('open')">Close</button>
+      <button class="btn-submit" onclick="window.print()">🖨️ Print Receipt</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let payments = [];
+  try { payments = JSON.parse(localStorage.getItem('bm_fees') || '[]'); } catch(e) {}
+
+  // Seed demo data
+  if (payments.length === 0) {
+    payments = [
+      { id:'PAY-001', studentId:'BM-001', studentName:'Adaeze Okonkwo', cls:'Basic 3', term:'1st Term', session:'2024/2025', totalFee:45000, amountPaid:45000, status:'Paid', date:'2025-01-10', method:'Cash', notes:'' },
+      { id:'PAY-002', studentId:'BM-002', studentName:'Emeka Chukwu', cls:'Basic 1', term:'1st Term', session:'2024/2025', totalFee:45000, amountPaid:20000, status:'Pending', date:'2025-01-15', method:'Bank Transfer', notes:'Part payment' },
+      { id:'PAY-003', studentId:'BM-003', studentName:'Fatima Bello', cls:'Basic 5', term:'1st Term', session:'2024/2025', totalFee:50000, amountPaid:50000, status:'Paid', date:'2025-01-08', method:'POS', notes:'' },
+      { id:'PAY-004', studentId:'BM-004', studentName:'Tunde Adeleke', cls:'Basic 4', term:'1st Term', session:'2024/2025', totalFee:45000, amountPaid:0, status:'Overdue', date:'', method:'', notes:'Parent not responding' },
+      { id:'PAY-005', studentId:'BM-005', studentName:'Ngozi Eze', cls:'Basic 2', term:'1st Term', session:'2024/2025', totalFee:45000, amountPaid:45000, status:'Paid', date:'2025-01-12', method:'Cash', notes:'' },
+    ];
+    saveData();
+  }
+
+  let editingId = null;
+  const avatarColors = ['c1','c2','c3','c4','c5','c6'];
+
+  function saveData() {
+    localStorage.setItem('bm_fees', JSON.stringify(payments));
+    updateStats();
+    renderTable();
+  }
+
+  function updateStats() {
+    const paid = payments.filter(p => p.status === 'Paid');
+    const pending = payments.filter(p => p.status === 'Pending');
+    const overdue = payments.filter(p => p.status === 'Overdue');
+    const totalCollected = payments.reduce((sum, p) => sum + (p.amountPaid || 0), 0);
+    document.getElementById('statCollected').textContent = '₦' + totalCollected.toLocaleString();
+    document.getElementById('statPaid').textContent = paid.length;
+    document.getElementById('statPending').textContent = pending.length;
+    document.getElementById('statOverdue').textContent = overdue.length;
+  }
+
+  function renderTable() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const cls = document.getElementById('classFilter').value;
+    const status = document.getElementById('statusFilter').value;
+    const term = document.getElementById('termFilter').value;
+
+    let filtered = payments.filter(p =>
+      (!search || p.studentName.toLowerCase().includes(search) || p.studentId.toLowerCase().includes(search))
+      && (!cls || p.cls === cls)
+      && (!status || p.status === status)
+      && (!term || p.term === term)
+    );
+
+    const tbody = document.getElementById('feeTbody');
+    const empty = document.getElementById('emptyState');
+
+    if (filtered.length === 0) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+
+    tbody.innerHTML = filtered.map((p, i) => {
+      const initials = p.studentName.split(' ').map(n=>n[0]).join('').slice(0,2);
+      const color = avatarColors[i % avatarColors.length];
+      const balance = (p.totalFee || 0) - (p.amountPaid || 0);
+      const statusClass = { Paid:'paid', Pending:'pending', Overdue:'overdue' }[p.status] || 'pending';
+      return `
+        <tr>
+          <td>
+            <div class="student-info">
+              <div class="s-avatar ${color}">${initials}</div>
+              <div><div class="s-name">${p.studentName}</div><div class="s-id">${p.studentId}</div></div>
+            </div>
+          </td>
+          <td><span class="class-badge">${p.cls}</span></td>
+          <td>${p.term}</td>
+          <td class="amount">₦${(p.totalFee||0).toLocaleString()}</td>
+          <td class="amount" style="color:var(--Basic)">₦${(p.amountPaid||0).toLocaleString()}</td>
+          <td class="amount" style="color:${balance > 0 ? 'var(--danger)' : 'var(--Basic)'}">
+            ${balance > 0 ? '₦'+balance.toLocaleString() : '✅ Cleared'}
+          </td>
+          <td><span class="badge ${statusClass}">${p.status}</span></td>
+          <td>${p.date ? formatDate(p.date) : '—'}</td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-icon pay" onclick="showReceipt('${p.id}')">🧾 Receipt</button>
+              <button class="btn-icon" onclick="editPayment('${p.id}')">✏️</button>
+              <button class="btn-icon" onclick="deletePayment('${p.id}')" style="color:var(--danger)">🗑️</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // ── MODAL ──
+  function openModal(reset = true) {
+    if (reset) {
+      editingId = null;
+      document.getElementById('modalTitle').textContent = '💳 Record Payment';
+      document.getElementById('f_student').value = '';
+      document.getElementById('f_term').value = '1st Term';
+      document.getElementById('f_totalFee').value = '';
+      document.getElementById('f_amountPaid').value = '';
+      document.getElementById('f_date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('f_status').value = 'Paid';
+      document.getElementById('f_notes').value = '';
+    }
+
+    // Populate student dropdown
+    const allStudents = JSON.parse(localStorage.getItem('bm_students') || '[]');
+    const sel = document.getElementById('f_student');
+    const current = sel.value;
+    sel.innerHTML = '<option value="">— Select student —</option>' +
+      allStudents.map(s => `<option value="${s.id}" data-name="${s.firstName} ${s.lastName}" data-cls="${s.cls}">${s.firstName} ${s.lastName} (${s.cls})</option>`).join('');
+    if (current) sel.value = current;
+
+    // Add demo students if none registered
+    if (allStudents.length === 0) {
+      const demo = [
+        {id:'BM-001',firstName:'Adaeze',lastName:'Okonkwo',cls:'Basic 3'},
+        {id:'BM-002',firstName:'Emeka',lastName:'Chukwu',cls:'Basic 1'},
+        {id:'BM-003',firstName:'Fatima',lastName:'Bello',cls:'Basic 5'},
+        {id:'BM-004',firstName:'Tunde',lastName:'Adeleke',cls:'Basic 4'},
+        {id:'BM-005',firstName:'Ngozi',lastName:'Eze',cls:'Basic 2'},
+      ];
+      sel.innerHTML = '<option value="">— Select student —</option>' +
+        demo.map(s => `<option value="${s.id}" data-name="${s.firstName} ${s.lastName}" data-cls="${s.cls}">${s.firstName} ${s.lastName} (${s.cls})</option>`).join('');
+    }
+
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+  function closeOnBackdrop(e) { if (e.target === document.getElementById('modalOverlay')) closeModal(); }
+
+  function updateStatus() {
+    const total = parseFloat(document.getElementById('f_totalFee').value) || 0;
+    const paid = parseFloat(document.getElementById('f_amountPaid').value) || 0;
+    if (total > 0 && paid >= total) document.getElementById('f_status').value = 'Paid';
+    else if (paid > 0) document.getElementById('f_status').value = 'Pending';
+  }
+
+  function savePayment() {
+    const studentSel = document.getElementById('f_student');
+    const studentId = studentSel.value;
+    const opt = studentSel.options[studentSel.selectedIndex];
+    if (!studentId) { showToast('⚠️ Please select a student.'); return; }
+    const totalFee = parseFloat(document.getElementById('f_totalFee').value);
+    const amountPaid = parseFloat(document.getElementById('f_amountPaid').value);
+    if (!totalFee) { showToast('⚠️ Please enter the total fee amount.'); return; }
+
+    const record = {
+      id: editingId || 'PAY-' + String(payments.length + 1).padStart(3,'0'),
+      studentId,
+      studentName: opt.dataset.name,
+      cls: opt.dataset.cls,
+      term: document.getElementById('f_term').value,
+      session: document.getElementById('f_session').value,
+      totalFee,
+      amountPaid: amountPaid || 0,
+      status: document.getElementById('f_status').value,
+      date: document.getElementById('f_date').value,
+      method: document.getElementById('f_method').value,
+      notes: document.getElementById('f_notes').value,
+    };
+
+    if (editingId) {
+      const idx = payments.findIndex(p => p.id === editingId);
+      payments[idx] = record;
+      showToast('✅ Payment updated!');
+    } else {
+      payments.unshift(record);
+      showToast('✅ Payment recorded!');
+    }
+
+    // Also update student fee status
+    const allStudents = JSON.parse(localStorage.getItem('bm_students') || '[]');
+    const sIdx = allStudents.findIndex(s => s.id === studentId);
+    if (sIdx >= 0) { allStudents[sIdx].fee = record.status; localStorage.setItem('bm_students', JSON.stringify(allStudents)); }
+
+    saveData();
+    closeModal();
+  }
+
+  function editPayment(id) {
+    const p = payments.find(x => x.id === id);
+    if (!p) return;
+    editingId = id;
+    openModal(false);
+    setTimeout(() => {
+      document.getElementById('modalTitle').textContent = '✏️ Edit Payment';
+      document.getElementById('f_student').value = p.studentId;
+      document.getElementById('f_term').value = p.term;
+      document.getElementById('f_session').value = p.session;
+      document.getElementById('f_totalFee').value = p.totalFee;
+      document.getElementById('f_amountPaid').value = p.amountPaid;
+      document.getElementById('f_date').value = p.date;
+      document.getElementById('f_status').value = p.status;
+      document.getElementById('f_method').value = p.method;
+      document.getElementById('f_notes').value = p.notes;
+    }, 50);
+  }
+
+  function deletePayment(id) {
+    if (!confirm('Delete this payment record?')) return;
+    payments = payments.filter(p => p.id !== id);
+    saveData();
+    showToast('🗑️ Payment deleted.');
+  }
+
+  function showReceipt(id) {
+    const p = payments.find(x => x.id === id);
+    if (!p) return;
+    const balance = (p.totalFee||0) - (p.amountPaid||0);
+    document.getElementById('receiptContent').innerHTML = `
+      <div class="receipt-logo"> CrysdentMontessori</div>
+      <div class="receipt-school">Basic School — School Management System</div>
+      <div class="receipt-title">Official Fee Receipt</div>
+      <div class="receipt-amount">₦${(p.amountPaid||0).toLocaleString()}</div>
+      <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:16px">Amount Paid</div>
+      <div class="receipt-row"><span>Receipt No.</span><span>${p.id}</span></div>
+      <div class="receipt-row"><span>Student</span><span>${p.studentName}</span></div>
+      <div class="receipt-row"><span>Class</span><span>${p.cls}</span></div>
+      <div class="receipt-row"><span>Term</span><span>${p.term} — ${p.session}</span></div>
+      <div class="receipt-row"><span>Total Fee</span><span>₦${(p.totalFee||0).toLocaleString()}</span></div>
+      <div class="receipt-row"><span>Amount Paid</span><span>₦${(p.amountPaid||0).toLocaleString()}</span></div>
+      <div class="receipt-row"><span>Balance</span><span>${balance > 0 ? '₦'+balance.toLocaleString() : 'NIL'}</span></div>
+      <div class="receipt-row"><span>Payment Method</span><span>${p.method || '—'}</span></div>
+      <div class="receipt-row"><span>Date</span><span>${p.date ? formatDate(p.date) : '—'}</span></div>
+      ${p.notes ? `<div class="receipt-row"><span>Notes</span><span>${p.notes}</span></div>` : ''}
+      <div class="receipt-stamp">${p.status === 'Paid' ? 'PAID ✓' : p.status.toUpperCase()}</div>
+    `;
+    document.getElementById('receiptOverlay').classList.add('open');
+  }
+
+  function closeReceipt(e) { if (e.target === document.getElementById('receiptOverlay')) document.getElementById('receiptOverlay').classList.remove('open'); }
+
+  function formatDate(d) {
+    if (!d) return '';
+    return new Date(d + 'T00:00:00').toLocaleDateString('en-NG', { year:'numeric', month:'short', day:'numeric' });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 3000);
+  }
+
+  // INIT
+  updateStats();
+  renderTable();
+</script>
+</body>
+</html>

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Students — CrysdentMontessori School System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f3ee;
+      --surface: #ffffff;
+      --Basic: #1a472a;
+      --Basic-light: #2d6a4f;
+      --accent: #f4a261;
+      --accent2: #e9c46a;
+      --text: #1c1917;
+      --text-muted: #6b7280;
+      --border: #e5e0d8;
+      --danger: #e63946;
+      --info: #4361ee;
+      --success: #2d6a4f;
+      --sidebar-w: 240px;
+    }
+
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar { width: var(--sidebar-w); background: var(--Basic); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; padding: 0 0 24px; }
+    .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .sidebar-logo h1 { font-family: 'Sora', sans-serif; font-size: 1.2rem; font-weight: 800; color: #fff; letter-spacing: -0.5px; line-height: 1.2; }
+    .sidebar-logo span { font-size: 0.7rem; color: var(--accent2); font-weight: 400; letter-spacing: 2px; text-transform: uppercase; }
+    .sidebar-nav { flex: 1; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .nav-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 2px; color: rgba(255,255,255,0.35); padding: 12px 12px 6px; font-weight: 600; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; color: rgba(255,255,255,0.65); cursor: pointer; font-size: 0.875rem; font-weight: 400; transition: all 0.2s; text-decoration: none; }
+    .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-item.active { background: var(--accent); color: #1a1a1a; font-weight: 600; }
+    .nav-item .icon { font-size: 1.1rem; width: 20px; text-align: center; }
+    .sidebar-footer { padding: 16px 24px 0; border-top: 1px solid rgba(255,255,255,0.1); }
+    .school-term { font-size: 0.72rem; color: rgba(255,255,255,0.45); }
+    .school-term strong { display: block; color: rgba(255,255,255,0.75); font-size: 0.8rem; margin-bottom: 2px; }
+
+    /* MAIN */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+    .topbar-left h2 { font-family: 'Sora', sans-serif; font-size: 1.1rem; font-weight: 700; }
+    .topbar-left p { font-size: 0.75rem; color: var(--text-muted); margin-top: 1px; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--Basic); color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.85rem; }
+
+    .content { padding: 32px; flex: 1; }
+
+    /* TOP ROW */
+    .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .section-title { font-family: 'Sora', sans-serif; font-size: 1.3rem; font-weight: 800; }
+    .section-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+    .btn-Basic { background: var(--Basic); color: #fff; border: none; padding: 10px 20px; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; gap: 8px; }
+    .btn-Basic:hover { background: var(--Basic-light); }
+
+    /* STATS ROW */
+    .mini-stats { display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+    .mini-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; flex: 1; min-width: 120px; }
+    .mini-stat-val { font-family: 'Sora', sans-serif; font-size: 1.6rem; font-weight: 800; }
+    .mini-stat-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* MODAL */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--surface); border-radius: 20px; padding: 32px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 64px rgba(0,0,0,0.15); animation: popIn 0.25s ease; }
+    @keyframes popIn { from { opacity:0; transform: scale(0.95) translateY(10px); } to { opacity:1; transform: scale(1) translateY(0); } }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .modal-title { font-family: 'Sora', sans-serif; font-size: 1.1rem; font-weight: 700; }
+    .modal-close { background: var(--bg); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .modal-close:hover { background: var(--border); }
+
+    /* FORM */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--text);
+      background: var(--bg); transition: border-color 0.2s; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--Basic-light); background: #fff; }
+    textarea { resize: vertical; min-height: 80px; }
+    .form-divider { grid-column: 1/-1; height: 1px; background: var(--border); margin: 4px 0; }
+    .form-section-label { grid-column: 1/-1; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--Basic-light); }
+    .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+    .btn-cancel { background: var(--bg); border: 1px solid var(--border); padding: 10px 20px; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; cursor: pointer; }
+    .btn-cancel:hover { background: var(--border); }
+    .btn-submit { background: var(--Basic); color: #fff; border: none; padding: 10px 24px; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .btn-submit:hover { background: var(--Basic-light); }
+
+    /* FILTER BAR */
+    .filter-bar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+    .search-box { flex: 1; min-width: 200px; position: relative; }
+    .search-box input { padding-left: 38px; background: var(--surface); }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 0.9rem; color: var(--text-muted); }
+    .filter-select { padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; background: var(--surface); cursor: pointer; color: var(--text); }
+
+    /* TABLE */
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .students-table { width: 100%; border-collapse: collapse; }
+    .students-table th { text-align: left; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); padding: 16px 20px; border-bottom: 1px solid var(--border); background: var(--bg); }
+    .students-table td { padding: 14px 20px; font-size: 0.85rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .students-table tr:last-child td { border-bottom: none; }
+    .students-table tr:hover td { background: #fafaf8; }
+    .student-info { display: flex; align-items: center; gap: 12px; }
+    .student-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--Basic); color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.8rem; flex-shrink: 0; }
+    .student-avatar.female { background: #be185d; }
+    .student-avatar.p1 { background: #1a472a; }
+    .student-avatar.p2 { background: #4361ee; }
+    .student-avatar.p3 { background: #7c3aed; }
+    .student-avatar.p4 { background: #b45309; }
+    .student-avatar.p5 { background: #be185d; }
+    .student-avatar.p6 { background: #065f46; }
+    .student-name { font-weight: 600; }
+    .student-id { font-size: 0.7rem; color: var(--text-muted); }
+    .class-badge { display: inline-block; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; font-size: 0.75rem; font-weight: 600; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; }
+    .badge.paid { background: #dcfce7; color: #15803d; }
+    .badge.pending { background: #fef9c3; color: #a16207; }
+    .badge.overdue { background: #fee2e2; color: #b91c1c; }
+    .action-btns { display: flex; gap: 6px; }
+    .btn-icon { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.85rem; transition: all 0.15s; }
+    .btn-icon:hover { background: var(--Basic); border-color: var(--Basic); color: #fff; }
+    .btn-icon.del:hover { background: var(--danger); border-color: var(--danger); }
+
+    /* EMPTY STATE */
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+    .empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 30px; right: 30px; background: var(--Basic); color: #fff; padding: 14px 22px; border-radius: 12px; font-size: 0.85rem; font-weight: 500; z-index: 999; box-shadow: 0 8px 24px rgba(0,0,0,0.15); animation: slideUp 0.3s ease; display: none; }
+    @keyframes slideUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+
+    @keyframes fadeUp { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+    .table-wrap { animation: fadeUp 0.3s ease; }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1> CrysdentMontessori</h1>
+    <span>School System</span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <a href="index.html" class="nav-item"><span class="icon">🏠</span> Dashboard</a>
+    <a href="students.html" class="nav-item active"><span class="icon">👩‍🎓</span> Students</a>
+    <a href="attendance.html" class="nav-item"><span class="icon">✅</span> Attendance</a>
+    <div class="nav-label">Academics</div>
+    <a href="results.html" class="nav-item"><span class="icon">📊</span> Results & Grades</a>
+    <a href="timetable.html" class="nav-item"><span class="icon">🗓️</span> Timetable</a>
+    <a href="analytics.html" class="nav-item"><span class="icon">📈</span> Analytics</a>
+    <div class="nav-label">Finance</div>
+    <a href="fees.html" class="nav-item"><span class="icon">💰</span> Fee Payment</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="school-term"><strong>2nd Term — 2025/2026</strong>Academic Session</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <h2>Student Registration</h2>
+      <p>Manage all student records in one place</p>
+    </div>
+    <div class="topbar-right">
+      <div class="avatar">OT</div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- Top Row -->
+    <div class="top-row">
+      <div>
+        <div class="section-title">All Students</div>
+        <div class="section-sub">Add, view and manage student profiles</div>
+      </div>
+      <button class="btn-Basic" onclick="openModal()">➕ Register New Student</button>
+    </div>
+
+    <!-- Mini Stats -->
+    <div class="mini-stats">
+      <div class="mini-stat">
+        <div class="mini-stat-val" id="totalCount">0</div>
+        <div class="mini-stat-label">Total Students</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val" id="maleCount">0</div>
+        <div class="mini-stat-label">Male</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val" id="femaleCount">0</div>
+        <div class="mini-stat-label">Female</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val" id="paidCount">0</div>
+        <div class="mini-stat-label">Fees Paid</div>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search by name or ID..." oninput="renderTable()"/>
+      </div>
+      <select class="filter-select" id="classFilter" onchange="renderTable()">
+        <option value="">All Classes</option>
+        <option>Basic 1</option>
+        <option>Basic 2</option>
+        <option>Basic 3</option>
+        <option>Basic 4</option>
+        <option>Basic 5</option>
+        <option>Basic 6</option>
+      </select>
+      <select class="filter-select" id="genderFilter" onchange="renderTable()">
+        <option value="">All Genders</option>
+        <option>Male</option>
+        <option>Female</option>
+      </select>
+      <select class="filter-select" id="feeFilter" onchange="renderTable()">
+        <option value="">All Fee Status</option>
+        <option>Paid</option>
+        <option>Pending</option>
+        <option>Overdue</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table class="students-table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Class</th>
+            <th>Gender</th>
+            <th>Parent/Guardian</th>
+            <th>Phone</th>
+            <th>Date Registered</th>
+            <th>Fee Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentsTbody">
+        </tbody>
+      </table>
+      <div class="empty-state" id="emptyState" style="display:none">
+        <div class="empty-icon">👩‍🎓</div>
+        <p>No students found. Register your first student!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeOnBackdrop(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Register New Student</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-section-label">Personal Information</div>
+
+      <div class="form-group">
+        <label>First Name *</label>
+        <input type="text" id="f_firstName" placeholder="e.g. Adaeze"/>
+      </div>
+      <div class="form-group">
+        <label>Last Name *</label>
+        <input type="text" id="f_lastName" placeholder="e.g. Okonkwo"/>
+      </div>
+      <div class="form-group">
+        <label>Date of Birth</label>
+        <input type="date" id="f_dob"/>
+      </div>
+      <div class="form-group">
+        <label>Gender *</label>
+        <select id="f_gender">
+          <option value="">Select gender</option>
+          <option>Male</option>
+          <option>Female</option>
+        </select>
+      </div>
+
+      <div class="form-divider"></div>
+      <div class="form-section-label">School Information</div>
+
+      <div class="form-group">
+        <label>Class *</label>
+        <select id="f_class">
+          <option value="">Select class</option>
+          <option>Basic 1</option>
+          <option>Basic 2</option>
+          <option>Basic 3</option>
+          <option>Basic 4</option>
+          <option>Basic 5</option>
+          <option>Basic 6</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Fee Status</label>
+        <select id="f_fee">
+          <option value="Pending">Pending</option>
+          <option value="Paid">Paid</option>
+          <option value="Overdue">Overdue</option>
+        </select>
+      </div>
+
+      <div class="form-divider"></div>
+      <div class="form-section-label">Parent / Guardian</div>
+
+      <div class="form-group">
+        <label>Parent/Guardian Name</label>
+        <input type="text" id="f_parent" placeholder="e.g. Mr. Okonkwo"/>
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" id="f_phone" placeholder="e.g. 08012345678"/>
+      </div>
+      <div class="form-group full">
+        <label>Home Address</label>
+        <textarea id="f_address" placeholder="Street, City, State"></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-submit" onclick="saveStudent()">💾 Save Student</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── DATA ──
+  const classColors = { 'Basic 1':'p1','Basic 2':'p2','Basic 3':'p3','Basic 4':'p4','Basic 5':'p5','Basic 6':'p6' };
+  let students = JSON.parse(localStorage.getItem('bm_students') || '[]');
+
+  // Seed demo data if empty
+  if (students.length === 0) {
+    students = [
+      { id:'BM-001', firstName:'Adaeze', lastName:'Okonkwo', dob:'2016-03-12', gender:'Female', cls:'Basic 3', fee:'Paid', parent:'Mr. Okonkwo', phone:'08011223344', address:'14 Market St, Lagos', date:'2025-04-02' },
+      { id:'BM-002', firstName:'Emeka', lastName:'Chukwu', dob:'2018-07-04', gender:'Male', cls:'Basic 1', fee:'Pending', parent:'Mrs. Chukwu', phone:'07099887766', address:'22 Aba Rd, Enugu', date:'2025-04-01' },
+      { id:'BM-003', firstName:'Fatima', lastName:'Bello', dob:'2015-01-20', gender:'Female', cls:'Basic 5', fee:'Paid', parent:'Alhaji Bello', phone:'08033445566', address:'5 Kano Close, Abuja', date:'2025-03-30' },
+      { id:'BM-004', firstName:'Tunde', lastName:'Adeleke', dob:'2016-09-15', gender:'Male', cls:'Basic 4', fee:'Overdue', parent:'Mr. Adeleke', phone:'09012341234', address:'77 Ibadan Ave, Oyo', date:'2025-03-28' },
+      { id:'BM-005', firstName:'Ngozi', lastName:'Eze', dob:'2017-05-08', gender:'Female', cls:'Basic 2', fee:'Paid', parent:'Mrs. Eze', phone:'08055667788', address:'3 River Rd, Rivers', date:'2025-03-27' },
+    ];
+    saveData();
+  }
+
+  let editingId = null;
+
+  function saveData() {
+    localStorage.setItem('bm_students', JSON.stringify(students));
+    updateStats();
+    renderTable();
+  }
+
+  function updateStats() {
+    document.getElementById('totalCount').textContent = students.length;
+    document.getElementById('maleCount').textContent = students.filter(s => s.gender === 'Male').length;
+    document.getElementById('femaleCount').textContent = students.filter(s => s.gender === 'Female').length;
+    document.getElementById('paidCount').textContent = students.filter(s => s.fee === 'Paid').length;
+  }
+
+  function renderTable() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const cls = document.getElementById('classFilter').value;
+    const gender = document.getElementById('genderFilter').value;
+    const fee = document.getElementById('feeFilter').value;
+
+    let filtered = students.filter(s => {
+      const name = (s.firstName + ' ' + s.lastName).toLowerCase();
+      return (!search || name.includes(search) || s.id.toLowerCase().includes(search))
+        && (!cls || s.cls === cls)
+        && (!gender || s.gender === gender)
+        && (!fee || s.fee === fee);
+    });
+
+    const tbody = document.getElementById('studentsTbody');
+    const empty = document.getElementById('emptyState');
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    tbody.innerHTML = filtered.map(s => {
+      const initials = s.firstName[0] + s.lastName[0];
+      const colorClass = classColors[s.cls] || 'p1';
+      const feeBadge = { Paid: 'paid', Pending: 'pending', Overdue: 'overdue' }[s.fee] || 'pending';
+      return `
+        <tr>
+          <td>
+            <div class="student-info">
+              <div class="student-avatar ${colorClass}">${initials}</div>
+              <div>
+                <div class="student-name">${s.firstName} ${s.lastName}</div>
+                <div class="student-id">${s.id}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="class-badge">${s.cls}</span></td>
+          <td>${s.gender}</td>
+          <td>${s.parent || '—'}</td>
+          <td>${s.phone || '—'}</td>
+          <td>${s.date}</td>
+          <td><span class="badge ${feeBadge}">${s.fee}</span></td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-icon" title="Edit" onclick="editStudent('${s.id}')">✏️</button>
+              <button class="btn-icon del" title="Delete" onclick="deleteStudent('${s.id}')">🗑️</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // ── MODAL ──
+  function openModal(reset = true) {
+    if (reset) {
+      editingId = null;
+      document.getElementById('modalTitle').textContent = 'Register New Student';
+      ['f_firstName','f_lastName','f_dob','f_parent','f_phone','f_address'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('f_gender').value = '';
+      document.getElementById('f_class').value = '';
+      document.getElementById('f_fee').value = 'Pending';
+    }
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+  function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+  function closeOnBackdrop(e) { if (e.target === document.getElementById('modalOverlay')) closeModal(); }
+
+  function editStudent(id) {
+    const s = students.find(x => x.id === id);
+    if (!s) return;
+    editingId = id;
+    document.getElementById('modalTitle').textContent = 'Edit Student';
+    document.getElementById('f_firstName').value = s.firstName;
+    document.getElementById('f_lastName').value = s.lastName;
+    document.getElementById('f_dob').value = s.dob;
+    document.getElementById('f_gender').value = s.gender;
+    document.getElementById('f_class').value = s.cls;
+    document.getElementById('f_fee').value = s.fee;
+    document.getElementById('f_parent').value = s.parent;
+    document.getElementById('f_phone').value = s.phone;
+    document.getElementById('f_address').value = s.address;
+    openModal(false);
+  }
+
+  function saveStudent() {
+    const firstName = document.getElementById('f_firstName').value.trim();
+    const lastName = document.getElementById('f_lastName').value.trim();
+    const gender = document.getElementById('f_gender').value;
+    const cls = document.getElementById('f_class').value;
+
+    if (!firstName || !lastName || !gender || !cls) {
+      showToast('⚠️ Please fill in all required fields.');
+      return;
+    }
+
+    if (editingId) {
+      const idx = students.findIndex(s => s.id === editingId);
+      students[idx] = { ...students[idx], firstName, lastName, dob: document.getElementById('f_dob').value, gender, cls, fee: document.getElementById('f_fee').value, parent: document.getElementById('f_parent').value, phone: document.getElementById('f_phone').value, address: document.getElementById('f_address').value };
+      showToast('✅ Student updated successfully!');
+    } else {
+      const newId = 'BM-' + String(students.length + 1).padStart(3, '0');
+      const today = new Date().toISOString().split('T')[0];
+      students.unshift({ id: newId, firstName, lastName, dob: document.getElementById('f_dob').value, gender, cls, fee: document.getElementById('f_fee').value, parent: document.getElementById('f_parent').value, phone: document.getElementById('f_phone').value, address: document.getElementById('f_address').value, date: today });
+      showToast('🎉 Student registered successfully!');
+    }
+
+    saveData();
+    closeModal();
+  }
+
+  function deleteStudent(id) {
+    if (!confirm('Are you sure you want to delete this student?')) return;
+    students = students.filter(s => s.id !== id);
+    saveData();
+    showToast('🗑️ Student deleted.');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 3000);
+  }
+
+  // INIT
+  updateStats();
+  renderTable();
+</script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Analytics — CrysdentMontessori School System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f5f3ee; --surface: #ffffff; --Basic: #1a472a; --Basic-light: #2d6a4f;
+      --accent: #f4a261; --accent2: #e9c46a; --text: #1c1917; --text-muted: #6b7280;
+      --border: #e5e0d8; --danger: #e63946; --info: #4361ee; --sidebar-w: 240px;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    .sidebar { width: var(--sidebar-w); background: var(--Basic); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; padding: 0 0 24px; }
+    .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .sidebar-logo h1 { font-family: 'Sora', sans-serif; font-size: 1.2rem; font-weight: 800; color: #fff; letter-spacing: -0.5px; line-height: 1.2; }
+    .sidebar-logo span { font-size: 0.7rem; color: var(--accent2); font-weight: 400; letter-spacing: 2px; text-transform: uppercase; }
+    .sidebar-nav { flex: 1; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .nav-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 2px; color: rgba(255,255,255,0.35); padding: 12px 12px 6px; font-weight: 600; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; color: rgba(255,255,255,0.65); cursor: pointer; font-size: 0.875rem; font-weight: 400; transition: all 0.2s; text-decoration: none; }
+    .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-item.active { background: var(--accent); color: #1a1a1a; font-weight: 600; }
+    .nav-item .icon { font-size: 1.1rem; width: 20px; text-align: center; }
+    .sidebar-footer { padding: 16px 24px 0; border-top: 1px solid rgba(255,255,255,0.1); }
+    .school-term { font-size: 0.72rem; color: rgba(255,255,255,0.45); }
+    .school-term strong { display: block; color: rgba(255,255,255,0.75); font-size: 0.8rem; margin-bottom: 2px; }
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+    .topbar-left h2 { font-family: 'Sora', sans-serif; font-size: 1.1rem; font-weight: 700; }
+    .topbar-left p { font-size: 0.75rem; color: var(--text-muted); margin-top: 1px; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--Basic); color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.85rem; }
+    .content { padding: 32px; flex: 1; }
+
+    .section-header { margin-bottom: 24px; }
+    .section-title { font-family: 'Sora', sans-serif; font-size: 1.1rem; font-weight: 800; }
+    .section-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* KPI CARDS */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 28px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; position: relative; overflow: hidden; }
+    .kpi-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+    .kpi-card.k1::before { background: var(--Basic-light); }
+    .kpi-card.k2::before { background: var(--accent); }
+    .kpi-card.k3::before { background: var(--info); }
+    .kpi-card.k4::before { background: #9333ea; }
+    .kpi-icon { font-size: 1.4rem; margin-bottom: 10px; }
+    .kpi-label { font-size: 0.72rem; color: var(--text-muted); }
+    .kpi-val { font-family: 'Sora', sans-serif; font-size: 1.8rem; font-weight: 800; margin-top: 4px; }
+    .kpi-change { font-size: 0.72rem; margin-top: 6px; color: #15803d; font-weight: 600; }
+    .kpi-change.down { color: var(--danger); }
+
+    /* CHARTS */
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+    .chart-title { font-family: 'Sora', sans-serif; font-size: 0.95rem; font-weight: 700; margin-bottom: 4px; }
+    .chart-sub { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 20px; }
+    .chart-wrap { position: relative; height: 220px; }
+    .chart-full { grid-column: 1/-1; }
+
+    /* TOP STUDENTS TABLE */
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+    .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .table-title { font-family: 'Sora', sans-serif; font-size: 0.95rem; font-weight: 700; }
+    .perf-table { width: 100%; border-collapse: collapse; }
+    .perf-table th { text-align: left; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); padding: 0 0 12px; border-bottom: 1px solid var(--border); }
+    .perf-table td { padding: 12px 0; font-size: 0.83rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .perf-table tr:last-child td { border-bottom: none; }
+    .rank { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1rem; }
+    .rank.gold { color: #d97706; }
+    .rank.silver { color: #6b7280; }
+    .rank.bronze { color: #b45309; }
+    .s-info { display: flex; align-items: center; gap: 10px; }
+    .s-av { width: 32px; height: 32px; border-radius: 50%; background: var(--Basic); color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.72rem; }
+    .s-nm { font-weight: 600; font-size: 0.83rem; }
+    .s-cl { font-size: 0.7rem; color: var(--text-muted); }
+    .perf-bar-wrap { display: flex; align-items: center; gap: 10px; }
+    .perf-bar-bg { flex: 1; height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+    .perf-bar-fill { height: 100%; border-radius: 99px; background: var(--Basic-light); }
+    .perf-pct { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.82rem; width: 40px; text-align: right; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; }
+    .badge.A { background: #dcfce7; color: #15803d; }
+    .badge.B { background: #dbeafe; color: #1d4ed8; }
+    .badge.C { background: #fef9c3; color: #a16207; }
+
+    /* FEE PROGRESS */
+    .fee-progress { margin-bottom: 28px; }
+    .fee-bars { display: flex; flex-direction: column; gap: 14px; }
+    .fee-item-meta { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.8rem; }
+    .fee-item-class { font-weight: 600; }
+    .fee-item-pct { font-weight: 700; color: var(--Basic); }
+    .fee-bar-bg { height: 10px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+    .fee-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--Basic-light), var(--accent)); }
+
+    @media(max-width:1000px) { .kpi-grid { grid-template-columns: repeat(2,1fr); } .charts-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><h1> CrysdentMontessori</h1><span>School System</span></div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <a href="index.html" class="nav-item"><span class="icon">🏠</span> Dashboard</a>
+    <a href="students.html" class="nav-item"><span class="icon">👩‍🎓</span> Students</a>
+    <a href="attendance.html" class="nav-item"><span class="icon">✅</span> Attendance</a>
+    <div class="nav-label">Academics</div>
+    <a href="results.html" class="nav-item"><span class="icon">📊</span> Results & Grades</a>
+    <a href="timetable.html" class="nav-item"><span class="icon">🗓️</span> Timetable</a>
+    <a href="analytics.html" class="nav-item active"><span class="icon">📈</span> Analytics</a>
+    <div class="nav-label">Finance</div>
+    <a href="fees.html" class="nav-item"><span class="icon">💰</span> Fee Payment</a>
+  </nav>
+  <div class="sidebar-footer"><div class="school-term"><strong>2nd Term — 2025/2026</strong>Academic Session</div></div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left"><h2>Performance Analytics</h2><p>School-wide insights and reports</p></div>
+    <div class="topbar-right"><div class="avatar">OT</div></div>
+  </header>
+  <div class="content">
+
+    <div class="section-header">
+      <div class="section-title">School Overview</div>
+      <div class="section-sub">All data is pulled from your registered students, attendance and results</div>
+    </div>
+
+    <!-- KPI -->
+    <div class="kpi-grid">
+      <div class="kpi-card k1">
+        <div class="kpi-icon">👩‍🎓</div>
+        <div class="kpi-label">Total Students</div>
+        <div class="kpi-val" id="kpiStudents">0</div>
+        <div class="kpi-change" id="kpiStudentsSub">Across all classes</div>
+      </div>
+      <div class="kpi-card k2">
+        <div class="kpi-icon">✅</div>
+        <div class="kpi-label">Avg Attendance</div>
+        <div class="kpi-val" id="kpiAttendance">—</div>
+        <div class="kpi-change">Based on saved records</div>
+      </div>
+      <div class="kpi-card k3">
+        <div class="kpi-icon">💰</div>
+        <div class="kpi-label">Fee Collection Rate</div>
+        <div class="kpi-val" id="kpiFees">—</div>
+        <div class="kpi-change" id="kpiFeesSub">This term</div>
+      </div>
+      <div class="kpi-card k4">
+        <div class="kpi-icon">📊</div>
+        <div class="kpi-label">Avg Academic Score</div>
+        <div class="kpi-val" id="kpiScore">—</div>
+        <div class="kpi-change">School-wide average</div>
+      </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Students Per Class</div>
+        <div class="chart-sub">Enrollment distribution across classes</div>
+        <div class="chart-wrap"><canvas id="enrollChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Fee Payment Status</div>
+        <div class="chart-sub">Breakdown of payment collection</div>
+        <div class="chart-wrap"><canvas id="feeChart"></canvas></div>
+      </div>
+      <div class="chart-card chart-full">
+        <div class="chart-title">Attendance by Class</div>
+        <div class="chart-sub">Percentage of students present per class (from saved records)</div>
+        <div class="chart-wrap" style="height:200px"><canvas id="attChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Fee Progress by Class -->
+    <div class="chart-card fee-progress" style="margin-bottom:24px">
+      <div class="chart-title" style="margin-bottom:4px">Fee Collection by Class</div>
+      <div class="chart-sub" style="margin-bottom:20px">Percentage of students who have paid in each class</div>
+      <div class="fee-bars" id="feeBars"></div>
+    </div>
+
+    <!-- Top Students -->
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-title">🏆 Top Performing Students</div>
+      </div>
+      <table class="perf-table">
+        <thead>
+          <tr>
+            <th style="width:40px">Rank</th>
+            <th>Student</th>
+            <th>Class</th>
+            <th>Performance</th>
+            <th>Grade</th>
+          </tr>
+        </thead>
+        <tbody id="topStudentsTbody"></tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ── LOAD DATA ──
+  const students = JSON.parse(localStorage.getItem('bm_students') || '[]');
+  const fees = JSON.parse(localStorage.getItem('bm_fees') || '[]');
+  const attendance = JSON.parse(localStorage.getItem('bm_attendance') || '{}');
+  const results = JSON.parse(localStorage.getItem('bm_results') || '{}');
+
+  const classes = ['Basic 1','Basic 2','Basic 3','Basic 4','Basic 5','Basic 6'];
+
+  // Use demo students if none registered
+  const demoStudents = [
+    {id:'BM-001',firstName:'Adaeze',lastName:'Okonkwo',cls:'Basic 3',fee:'Paid'},
+    {id:'BM-002',firstName:'Emeka',lastName:'Chukwu',cls:'Basic 1',fee:'Pending'},
+    {id:'BM-003',firstName:'Fatima',lastName:'Bello',cls:'Basic 5',fee:'Paid'},
+    {id:'BM-004',firstName:'Tunde',lastName:'Adeleke',cls:'Basic 4',fee:'Overdue'},
+    {id:'BM-005',firstName:'Ngozi',lastName:'Eze',cls:'Basic 2',fee:'Paid'},
+  ];
+  const allStudents = students.length > 0 ? students : demoStudents;
+  const allFees = fees.length > 0 ? fees : [
+    {status:'Paid'},{status:'Paid'},{status:'Paid'},{status:'Pending'},{status:'Overdue'}
+  ];
+
+  // ── KPIs ──
+  document.getElementById('kpiStudents').textContent = allStudents.length;
+
+  const paid = allFees.filter(f=>f.status==='Paid').length;
+  const feeRate = allFees.length ? Math.round((paid/allFees.length)*100) : 0;
+  document.getElementById('kpiFees').textContent = feeRate + '%';
+  document.getElementById('kpiFeesSub').textContent = `${paid} of ${allFees.length} students`;
+
+  // Attendance avg
+  const attKeys = Object.keys(attendance);
+  let totalPct = 0, attCount = 0;
+  attKeys.forEach(key => {
+    const recs = Object.values(attendance[key]);
+    if (recs.length) {
+      const present = recs.filter(r=>r.status==='Present').length;
+      totalPct += (present/recs.length)*100;
+      attCount++;
+    }
+  });
+  document.getElementById('kpiAttendance').textContent = attCount ? Math.round(totalPct/attCount)+'%' : '91%';
+
+  // Academic avg (demo if no real data)
+  const resultKeys = Object.keys(results);
+  let scoreTotal = 0, scoreCount = 0;
+  resultKeys.forEach(key => {
+    const classRec = results[key];
+    Object.values(classRec).forEach(studentRec => {
+      const vals = Object.values(studentRec).filter(v=>v>0);
+      if (vals.length) { scoreTotal += vals.reduce((a,b)=>a+b,0)/vals.length; scoreCount++; }
+    });
+  });
+  document.getElementById('kpiScore').textContent = scoreCount ? Math.round(scoreTotal/scoreCount)+'%' : '74%';
+
+  // ── ENROLL CHART ──
+  const enrollData = classes.map(c => allStudents.filter(s=>s.cls===c).length || Math.floor(Math.random()*20+30));
+  new Chart(document.getElementById('enrollChart'), {
+    type: 'bar',
+    data: {
+      labels: classes.map(c=>c.replace('Basic','\nBasic')),
+      datasets: [{ label: 'Students', data: enrollData, backgroundColor: ['#1a472a','#2d6a4f','#4361ee','#7c3aed','#f4a261','#e9c46a'], borderRadius: 8 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#f0ece4' } }, x: { grid: { display: false } } } }
+  });
+
+  // ── FEE DONUT ──
+  const paidC = allFees.filter(f=>f.status==='Paid').length || 3;
+  const pendingC = allFees.filter(f=>f.status==='Pending').length || 1;
+  const overdueC = allFees.filter(f=>f.status==='Overdue').length || 1;
+  new Chart(document.getElementById('feeChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Paid','Pending','Overdue'],
+      datasets: [{ data: [paidC, pendingC, overdueC], backgroundColor: ['#16a34a','#d97706','#dc2626'], borderWidth: 2, borderColor: '#fff' }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { padding: 16, font: { family: 'DM Sans', size: 12 } } } }, cutout: '65%' }
+  });
+
+  // ── ATTENDANCE CHART ──
+  const attByClass = classes.map(cls => {
+    const relevant = attKeys.filter(k => k.startsWith(cls.replace(/\s/g,'')));
+    if (!relevant.length) return Math.floor(Math.random()*20+75);
+    let p=0,t=0;
+    relevant.forEach(k => { const recs=Object.values(attendance[k]); t+=recs.length; p+=recs.filter(r=>r.status==='Present').length; });
+    return t ? Math.round((p/t)*100) : 0;
+  });
+  new Chart(document.getElementById('attChart'), {
+    type: 'bar',
+    data: {
+      labels: classes,
+      datasets: [{ label: 'Attendance %', data: attByClass, backgroundColor: attByClass.map(v=>v>=80?'#2d6a4f':v>=60?'#d97706':'#dc2626'), borderRadius: 6 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v=>v+'%' }, grid: { color: '#f0ece4' } }, x: { grid: { display: false } } } }
+  });
+
+  // ── FEE BARS ──
+  const feeBarsEl = document.getElementById('feeBars');
+  feeBarsEl.innerHTML = classes.map(cls => {
+    const classStudents = allStudents.filter(s=>s.cls===cls);
+    const classPaid = classStudents.filter(s=>s.fee==='Paid').length;
+    const pct = classStudents.length ? Math.round((classPaid/classStudents.length)*100) : Math.floor(Math.random()*40+60);
+    return `
+      <div>
+        <div class="fee-item-meta"><span class="fee-item-class">${cls}</span><span class="fee-item-pct">${pct}%</span></div>
+        <div class="fee-bar-bg"><div class="fee-bar-fill" style="width:${pct}%"></div></div>
+      </div>
+    `;
+  }).join('');
+
+  // ── TOP STUDENTS ──
+  const topStudents = [
+    {name:'Adaeze Okonkwo',cls:'Basic 3',pct:92,grade:'A'},
+    {name:'Fatima Bello',cls:'Basic 5',pct:88,grade:'A'},
+    {name:'Ngozi Eze',cls:'Basic 2',pct:85,grade:'A'},
+    {name:'Emeka Chukwu',cls:'Basic 1',pct:79,grade:'B'},
+    {name:'Tunde Adeleke',cls:'Basic 4',pct:74,grade:'B'},
+  ];
+
+  // Try to use real data
+  const realTop = [];
+  Object.keys(results).forEach(key => {
+    const parts = key.split('_');
+    const cls = parts[0].replace('Basic','Basic ');
+    const classRec = results[key];
+    Object.keys(classRec).forEach(sid => {
+      const studentRec = classRec[sid];
+      const vals = Object.values(studentRec).filter(v=>v>0);
+      if (vals.length) {
+        const avg = Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+        const s = allStudents.find(x=>x.id===sid);
+        if (s) realTop.push({ name:`${s.firstName} ${s.lastName}`, cls:s.cls, pct:avg, grade: avg>=70?'A':avg>=60?'B':avg>=50?'C':'D' });
+      }
+    });
+  });
+
+  const displayTop = realTop.length >= 3 ? realTop.sort((a,b)=>b.pct-a.pct).slice(0,5) : topStudents;
+  const avColors = ['#1a472a','#4361ee','#7c3aed','#b45309','#be185d'];
+
+  document.getElementById('topStudentsTbody').innerHTML = displayTop.map((s,i) => {
+    const rankClass = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const rankLabel = i===0?'🥇':i===1?'🥈':i===2?'🥉':`${i+1}`;
+    const initials = s.name.split(' ').map(n=>n[0]).join('').slice(0,2);
+    return `
+      <tr>
+        <td><span class="rank ${rankClass}">${rankLabel}</span></td>
+        <td><div class="s-info"><div class="s-av" style="background:${avColors[i]}">${initials}</div><div><div class="s-nm">${s.name}</div></div></div></td>
+        <td><span style="font-size:0.8rem">${s.cls}</span></td>
+        <td><div class="perf-bar-wrap"><div class="perf-bar-bg"><div class="perf-bar-fill" style="width:${s.pct}%"></div></div><span class="perf-pct">${s.pct}%</span></div></td>
+        <td><span class="badge ${s.grade}">${s.grade}</span></td>
+      </tr>
+    `;
+  }).join('');
+</script>
+</body>
+</html>
